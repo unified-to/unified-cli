@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
-	"github.com/unified-to/unified-cli/internal/api"
 )
 
 var passthroughData string
@@ -67,7 +66,10 @@ Examples:
 			requestPath += "?" + query
 		}
 
-		client := api.NewClient(key, "", Version)
+		client, err := newAPIClient(key)
+		if err != nil {
+			return err
+		}
 		body, statusCode, err := client.DoPath(method, requestPath, data, nil)
 		if err != nil {
 			return err

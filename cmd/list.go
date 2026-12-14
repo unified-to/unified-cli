@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
-	"github.com/unified-to/unified-cli/internal/api"
 	"github.com/unified-to/unified-cli/internal/catalog"
 )
 
@@ -86,7 +85,10 @@ Examples:
 			}
 		}
 
-		client := api.NewClient(key, "", Version)
+		client, err := newAPIClient(key)
+		if err != nil {
+			return err
+		}
 		body, statusCode, err := client.Do("GET", obj.Category, connectionID, obj.Resource, "", nil, params)
 		if err != nil {
 			return err
@@ -114,6 +116,7 @@ func parseUnknownFlags(args []string) map[string]string {
 		"--order":  true,
 		"--fields": true, "-f": true,
 		"--no-validate": true,
+		"--region":      true,
 		"--help":        true, "-h": true,
 	}
 

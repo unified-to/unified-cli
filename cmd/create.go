@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/spf13/cobra"
-	"github.com/unified-to/unified-cli/internal/api"
 	"github.com/unified-to/unified-cli/internal/catalog"
 )
 
@@ -39,7 +38,10 @@ var createCmd = &cobra.Command{
 			return err
 		}
 
-		client := api.NewClient(key, "", Version)
+		client, err := newAPIClient(key)
+		if err != nil {
+			return err
+		}
 		body, statusCode, err := client.Do("POST", obj.Category, connectionID, obj.Resource, "", data, nil)
 		if err != nil {
 			return err
