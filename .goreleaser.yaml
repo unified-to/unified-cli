@@ -1,12 +1,26 @@
 version: 2
 
+project_name: unified
+
+# Releases run from .github/workflows/release.yml when a v* tag is pushed.
+# The Homebrew formula lives in unified-to/homebrew-cli (`brew install unified-to/cli/unified`) and is
+# maintained there; this config doesn't write it.
+
+before:
+  hooks:
+    - go test ./...
+
 builds:
   - main: .
     binary: unified
     env:
       - CGO_ENABLED=0
+    flags:
+      - -trimpath
     goos:
       - darwin
+      - linux
+      - windows
     goarch:
       - amd64
       - arm64
@@ -14,25 +28,16 @@ builds:
       - -s -w -X github.com/unified-to/unified-cli/cmd.Version={{.Version}}
 
 archives:
-  - format: tar.gz
+  - formats: [tar.gz]
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - README.md
 
 checksum:
   name_template: "checksums.txt"
-
-brews:
-  - name: unified
-    repository:
-      owner: unified-to
-      name: homebrew-cli
-    directory: Formula
-    homepage: "https://unified.to"
-    description: "CLI tool for the Unified.to API"
-    license: "MIT"
-    install: |
-      bin.install "unified"
-    test: |
-      assert_match "unified", shell_output("#{bin}/unified --help")
 
 changelog:
   sort: asc
