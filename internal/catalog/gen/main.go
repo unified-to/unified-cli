@@ -109,6 +109,9 @@ var skipObjectTypes = map[string]string{
 	// Proxied straight through to the provider: /passthrough/{connection_id}/{path*}
 	// (src/server/routes/passthrough/index.ts). The CLI exposes it as its own command.
 	"passthrough": "handled by the passthrough command",
+	// Delivered only as webhook events; it has no REST routes
+	// (src/server/routes/calendar/index.ts).
+	"calendar_botevent": "webhook-only, no REST routes",
 }
 
 func reconcile(objectTypes []string, objects map[string]object, deprecated map[string]bool) error {
