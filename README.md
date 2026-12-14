@@ -4,18 +4,32 @@ A CLI tool for accessing the [Unified.to](https://unified.to) API. Perform CRUD 
 
 ## Install
 
-**Homebrew** (macOS):
+**Homebrew** (macOS and Linux):
 
 ```sh
-brew tap unified-to/cli
-brew install unified
+brew install unified-to/cli/unified
 ```
+
+Use the full name: current Homebrew won't load a formula from a third-party tap you haven't trusted, so
+`brew tap unified-to/cli` followed by a plain `brew install unified` stops until you run `brew trust unified-to/cli`.
+
+**Prebuilt binaries** (macOS, Linux and Windows, x86-64 and ARM64): download the archive for your platform from
+[Releases](https://github.com/unified-to/unified-cli/releases), check it against `checksums.txt`, and put `unified`
+(`unified.exe` on Windows) on your `PATH`.
 
 **Go install**:
 
 ```sh
 go install github.com/unified-to/unified-cli@latest
 ```
+
+This names the command after the module, `unified-cli`; rename it or add an alias to use the `unified` examples below.
+
+## Releasing
+
+Bump `Version` in `cmd/version.go`, merge, then push a matching tag (`git tag v1.2.0 && git push origin v1.2.0`).
+`.github/workflows/release.yml` runs GoReleaser, which builds every platform and publishes the release. Then update
+the formula in [unified-to/homebrew-cli](https://github.com/unified-to/homebrew-cli) to the new tag.
 
 ## Configuration
 
