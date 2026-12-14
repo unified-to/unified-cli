@@ -31,6 +31,13 @@ Or pass it per command:
 unified list abc123 ats_candidate --api-key "your-api-key"
 ```
 
+A workspace and its API keys live in one data center. For a workspace outside
+the US, pass `--region` (`us`, `eu` or `au`) or set `UNIFIED_REGION`:
+
+```sh
+export UNIFIED_REGION=eu
+```
+
 ## Usage
 
 ```
@@ -97,6 +104,55 @@ unified passthrough GET abc123 v1/contacts
 unified passthrough GET abc123 "v1/contacts?updated_since=2026-01-01"
 unified passthrough POST abc123 v1/contacts -d '{"name":"John"}'
 ```
+
+## Managing the workspace
+
+`unified workspace` (or `unified ws`) manages the workspace your API key belongs
+to rather than the data behind one connection. It covers the same ground as the
+Core Workspace tools of the Unified.to MCP server:
+
+| Command                          | Actions                                                                 |
+| -------------------------------- | ----------------------------------------------------------------------- |
+| `workspace connection`           | `list`, `get`, `create`, `update`, `remove`, `reauth`, `mcp-url`        |
+| `workspace integration`          | `list`, `activate`, `deactivate`                                        |
+| `workspace workspaceintegration` | `list`, `get`                                                           |
+| `workspace webhook`              | `list`, `get`, `create`, `update`, `remove`, `trigger`, `resume`        |
+| `workspace environment`          | `list`, `create`, `remove`                                              |
+| `workspace apicall`              | `list`, `get` (API call logs)                                           |
+| `workspace usage`                | `list` (API call counts over a time range)                              |
+| `workspace issue`                | `list`, `get`                                                           |
+| `workspace notification`         | `list`                                                                  |
+| `workspace person`               | `list`, `get`, `remove` (end-user personal data)                        |
+| `workspace secretsmanager`       | `list`, `get`, `create`, `update`, `remove`, `instructions`, `secrets`  |
+
+```sh
+unified ws connection list --categories crm --env Production
+unified ws connection mcp-url CONN_ID --permissions crm_contact_read
+unified ws integration list --types hubspot --object-types crm_contact
+unified ws integration activate hubspot --env Production --categories crm
+unified ws webhook list --is-healthy false
+unified ws webhook resume WEBHOOK_ID
+unified ws environment create Staging
+unified ws apicall list --error true --limit 20
+unified ws usage list --gte 2026-11-01 --lte 2026-12-01 --group-by day
+```
+
+Run `--help` on any of them for its filters. `activate` takes no credentials:
+to use your own OAuth 2 app, enter its client ID and secret on the
+integration's page in the Unified.to dashboard.
+
+Two more Core tools have top-level commands:
+
+```sh
+unified docs search "how do I paginate crm contacts?"
+unified skills list
+unified skills get unified-crm
+```
+
+Most workspace commands call the `/unified/...` routes of the REST API.
+`integration activate`/`deactivate`, `connection mcp-url`, `docs` and `skills`
+are implemented by the MCP server, so the CLI calls its REST tool API
+(`POST /tools/{tool_id}/call`) and gets the same checks the MCP tools apply.
 
 ## Discovering objects
 

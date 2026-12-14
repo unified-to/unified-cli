@@ -5,7 +5,6 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
-	"github.com/unified-to/unified-cli/internal/api"
 	"github.com/unified-to/unified-cli/internal/catalog"
 )
 
@@ -42,7 +41,10 @@ var updateCmd = &cobra.Command{
 			return err
 		}
 
-		client := api.NewClient(key, "", Version)
+		client, err := newAPIClient(key)
+		if err != nil {
+			return err
+		}
 		body, statusCode, err := client.Do("PATCH", obj.Category, connectionID, obj.Resource, updateID, data, nil)
 		if err != nil {
 			return err

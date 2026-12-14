@@ -3,12 +3,15 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/spf13/cobra"
+	"github.com/unified-to/unified-cli/internal/api"
 )
 
 var apiKey string
 var noValidate bool
+var region string
 
 var rootCmd = &cobra.Command{
 	Use:   "unified",
@@ -38,6 +41,7 @@ func Execute() {
 
 func init() {
 	rootCmd.PersistentFlags().StringVarP(&apiKey, "api-key", "k", "", "API key (or set UNIFIED_API_KEY env var)")
+	rootCmd.PersistentFlags().StringVar(&region, "region", "", "Data center: "+strings.Join(api.RegionNames(), ", ")+" (or set UNIFIED_REGION; default us)")
 	rootCmd.PersistentFlags().BoolVar(&noValidate, "no-validate", false, "Skip the object catalog check and send the request as-is")
 }
 
@@ -49,4 +53,42 @@ func getAPIKey() (string, error) {
 		return envKey, nil
 	}
 	return "", fmt.Errorf("API key required: use --api-key flag or set UNIFIED_API_KEY environment variable")
+}
+
+// getRegion resolves the data center from --region, then UNIFIED_REGION.
+// A workspace and its API keys live in one region only.
+func getRegion() (api.Region, error) {
+	name := region
+	if name == "" {
+		name = os.Getenv("UNIFIED_REGION")
+	}
+	return api.LookupRegion(name)
+}
+
+// newAPIClient returns a client for the REST API of the selected region.
+// UNIFIED_API_URL overrides the URL, e.g. to point at a local API.
+func newAPIClient(key string) (*api.Client, error) {
+	r, err := getRegion()
+	if err != nil {
+		return nil, err
+	}
+	baseURL := r.APIURL
+	if override := os.Getenv("UNIFIED_API_URL"); override != "" {
+		baseURL = override
+	}
+	return api.NewClient(key, baseURL, Version), nil
+}
+
+// newToolClient returns a client for the MCP server's REST tool API in the
+// selected region. UNIFIED_MCP_URL overrides the URL.
+func newToolClient(key string) (*api.ToolClient, error) {
+	r, err := getRegion()
+	if err != nil {
+		return nil, err
+	}
+	baseURL := r.MCPURL
+	if override := os.Getenv("UNIFIED_MCP_URL"); override != "" {
+		baseURL = override
+	}
+	return api.NewToolClient(key, baseURL, Version), nil
 }

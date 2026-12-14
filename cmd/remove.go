@@ -5,7 +5,6 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
-	"github.com/unified-to/unified-cli/internal/api"
 	"github.com/unified-to/unified-cli/internal/catalog"
 )
 
@@ -33,7 +32,10 @@ var removeCmd = &cobra.Command{
 			return err
 		}
 
-		client := api.NewClient(key, "", Version)
+		client, err := newAPIClient(key)
+		if err != nil {
+			return err
+		}
 		body, statusCode, err := client.Do("DELETE", obj.Category, connectionID, obj.Resource, removeID, nil, nil)
 		if err != nil {
 			return err
