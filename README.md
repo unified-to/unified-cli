@@ -265,3 +265,7 @@ The generator cross-checks what it finds against the API's canonical
 `ObjectType` list and fails if the two disagree, so an object added to the API
 cannot go quietly missing from the CLI. See
 [docs/plans/2026-09-17-object-catalog.md](docs/plans/2026-09-17-object-catalog.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
